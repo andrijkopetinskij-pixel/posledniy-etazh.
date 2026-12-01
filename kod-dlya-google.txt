@@ -1,0 +1,215 @@
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Real Game</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=PT+Sans+Narrow:wght@400;700&family=PT+Sans:wght@400;700&family=PT+Mono&display=swap">
+<style>
+
+:root {
+--asphalt: #121417; --asphalt-2: #1b1f24; --ink: #eef1f3; --muted: #9ba5ae;
+--sign: #1f56b0; --sign-edge: #f4f6f8; --mark: #f1f1ea; --amber: #ffb52e; --rust: #c2492d;
+--display: "Russo One", "Arial Black", sans-serif;
+--narrow: "PT Sans Narrow", "Arial Narrow", sans-serif;
+--body: "PT Sans", "Segoe UI", Roboto, Arial, sans-serif;
+--mono: "PT Mono", "Courier New", monospace;
+color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--asphalt); }
+body { background: var(--asphalt); color: var(--ink); font: 17px/1.55 var(--body); overflow-x: hidden; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+.hero { position: relative; overflow: hidden; margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3rem); padding-bottom: 3.5rem; min-height: 520px; display: flex; align-items: flex-end; background: #07090c; }
+#road { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero .wrap { position: relative; width: 100%; display: grid; gap: 1.1rem; }
+.kicker { font: 14px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--amber); }
+h1 { margin: 0; font: clamp(3rem, 11vw, 7.2rem)/.9 var(--display); letter-spacing: -.01em; text-wrap: balance;
+background: linear-gradient(180deg, #ffffff 0%, #dfe5ea 48%, #8d99a4 52%, #e9eef2 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+filter: drop-shadow(0 4px 0 rgba(0,0,0,.6)); }
+.lead { margin: 0; max-width: 54ch; font-size: 1.15rem; color: #d7dde2; text-shadow: 0 2px 8px #000; }
+.hero-row { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
+.chip { font: 15px var(--narrow); text-transform: uppercase; letter-spacing: .08em; border: 1px solid rgba(255,255,255,.35); padding: .3rem .7rem; border-radius: 3px; background: rgba(0,0,0,.35); }
+.go { font: 1.05rem var(--display); color: #111; background: var(--amber); border: 0; border-radius: 4px; padding: .75rem 1.2rem; text-decoration: none; box-shadow: 0 0 24px rgba(255,181,46,.45); }
+.go:focus-visible, .plate:focus-visible { outline: 3px solid var(--sign-edge); outline-offset: 4px; }
+main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4.5rem; padding-block: 4rem 4rem; }
+main > section { min-width: 0; }
+.eyebrow { font: 13px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 0 0 .5rem; }
+h2 { margin: 0 0 1.5rem; font: clamp(1.8rem, 4.5vw, 2.6rem)/1.05 var(--display); text-wrap: balance; }
+
+.signs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.sign { background: var(--sign); border: 4px solid var(--sign-edge); outline: 3px solid var(--sign); border-radius: 10px; padding: 1.1rem 1.2rem 1.2rem; display: grid; gap: .35rem; min-width: 0; position: relative; box-shadow: 0 14px 30px rgba(0,0,0,.45); transition: transform .25s ease; }
+.sign:hover { transform: translateY(-4px) rotate(-.4deg); }
+.sign-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.sign h3 { margin: 0; font: 1.55rem/1.05 var(--display); color: #fff; }
+.arrow { font: 1.6rem var(--display); color: #fff; line-height: 1; }
+.km { font: 1.25rem var(--display); color: #fff; font-variant-numeric: tabular-nums; }
+.sign p { margin: 0; color: #e3ebf7; font-size: 15.5px; }
+.sign.west .arrow::before { content: "←"; } .sign.east .arrow::before { content: "→"; } .sign.here .arrow::before { content: "↑"; }
+.sign.yellow { background: #f4c21a; outline-color: #f4c21a; border-color: #111; }
+.sign.yellow h3, .sign.yellow .arrow, .sign.yellow .km { color: #111; } .sign.yellow p { color: #2a2a2a; }
+
+.route-box { overflow-x: auto; padding-bottom: .5rem; }
+.route { min-width: 760px; display: block; }
+.route text { font-family: var(--narrow); fill: var(--ink); }
+.route .sub { fill: var(--muted); font-family: var(--mono); font-size: 12px; }
+
+.strip { background: #050607; padding: 22px 14px; border-radius: 4px; position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+background-image: radial-gradient(circle at 50% 50%, #1b1e22 4px, transparent 4.5px), radial-gradient(circle at 50% 50%, #1b1e22 4px, transparent 4.5px);
+background-size: 22px 22px, 22px 22px; background-position: 0 0, 0 100%; background-repeat: repeat-x; }
+.strip figure { margin: 0; display: grid; gap: .4rem; min-width: 0; }
+.strip img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; border-radius: 2px; filter: saturate(1.05) contrast(1.05); }
+.strip figcaption { font: 13px var(--mono); color: var(--muted); letter-spacing: .05em; }
+
+.dl { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2rem; align-items: center; background: linear-gradient(160deg, var(--asphalt-2), #0e1013); border: 1px solid #2a3037; border-radius: 12px; padding: 2rem; }
+.plate { display: inline-flex; align-items: stretch; background: #f5f6f2; color: #111; border: 3px solid #111; border-radius: 8px; box-shadow: 0 0 0 3px #f5f6f2, 0 18px 40px rgba(0,0,0,.6); cursor: pointer; font: inherit; padding: 0; max-width: 100%; }
+.plate .num { font: clamp(1.6rem, 6vw, 2.6rem)/1 var(--display); padding: .55rem .9rem; letter-spacing: .05em; white-space: nowrap; }
+.plate .reg { border-left: 3px solid #111; padding: .3rem .55rem; display: grid; place-items: center; font: 600 1rem/1 var(--mono); }
+.plate .reg small { font-size: 10px; letter-spacing: .1em; }
+.plate[aria-disabled="true"] { cursor: not-allowed; }
+.status { font: 15px var(--mono); color: var(--amber); min-height: 1.5em; margin: 1rem 0 0; }
+.specs { display: grid; grid-template-columns: max-content 1fr; gap: .45rem 1.4rem; margin: 0; font-size: 15px; }
+.specs dt { color: var(--muted); font: 13px var(--mono); text-transform: uppercase; letter-spacing: .1em; padding-top: .15rem; }
+.specs dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+.posts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.posts li { display: grid; grid-template-columns: auto 1fr; gap: .8rem; align-items: start; min-width: 0; }
+.post { width: 44px; background: #f2f2ee; color: #111; border-radius: 4px 4px 0 0; text-align: center; font: 1.2rem var(--display); padding: .35rem 0 .2rem; position: relative; }
+.post::after { content: ""; display: block; height: 14px; margin-top: .3rem; background: repeating-linear-gradient(180deg, #111 0 7px, #f2f2ee 7px 14px); }
+.posts p { margin: 0; color: #d7dde2; }
+footer { border-top: 2px dashed #3a414a; padding-block: 1.5rem 2.5rem; color: var(--muted); font-size: 14px; }
+@media (max-width: 760px) {
+.signs, .dl { grid-template-columns: 1fr; }
+.strip { grid-template-columns: 1fr; }
+.posts { grid-template-columns: 1fr 1fr; }
+.hero { min-height: 460px; }
+}
+@media (max-width: 420px) { .posts { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .sign { transition: none; } .sign:hover { transform: none; } }
+</style>
+<header class="hero">
+<canvas id="road" aria-hidden="true"></canvas>
+<div class="wrap">
+<div class="kicker">ВАЗ-2106 · Android · версия 4.53</div>
+<h1>My Real Game</h1>
+<p class="lead">Ночная трасса, «шестёрка» на механике и дорога в одну сторону до Припяти, в другую до Мамоново. Дрифт, снег, баня, ЯВА и игра по сети с друзьями.</p>
+<div class="hero-row">
+<a class="go" href="#download">Скачать игру</a>
+<span class="chip">Открытый мир</span><span class="chip">Мультиплеер</span><span class="chip">Зима</span>
+</div>
+</div>
+</header>
+<div class="wrap">
+<main>
+<section aria-labelledby="h-signs">
+<p class="eyebrow">Указатели</p>
+<h2 id="h-signs">Куда поедешь</h2>
+<div class="signs">
+<div class="sign east"><div class="sign-top"><h3>Мамоново</h3><span class="arrow"></span></div><div class="km">1,7 км</div><p>Дом Паши Пэла и пятак, база с бирюзовой крышей, кирпичный офис с гаражами, таможня на границе.</p></div>
+<div class="sign west"><div class="sign-top"><h3>Припять</h3><span class="arrow"></span></div><div class="km">4,5 км</div><p>КПП «Дитятки», Чернобыль, Залесье, землянка Резнова, «Юпитер», шестнадцатиэтажка с квартирой Креосана.</p></div>
+<div class="sign here"><div class="sign-top"><h3>Кольцо</h3><span class="arrow"></span></div><div class="km">0 км</div><p>Деревня, дом, гараж и баня с парилкой. По кругу ходит попутный транспорт.</p></div>
+<div class="sign yellow"><div class="sign-top"><h3>Осторожно, дрифт</h3><span class="arrow">!</span></div><div class="km">1-2 передача</div><p>Полный руль, газ в пол, и «шестёрка» идёт боком. С ЯВЫ на скорости можно вылететь.</p></div>
+</div>
+</section>
+<section aria-labelledby="h-route">
+<p class="eyebrow">Маршрут</p>
+<h2 id="h-route">Вся карта одной дорогой</h2>
+<div class="route-box">
+<svg class="route" viewBox="0 0 1000 150" role="img" aria-label="Дорога с запада на восток: Копачи, Лелёв, Припять, Залесье, Чернобыль, КПП Дитятки, кольцо, Мамоново, граница">
+<rect x="20" y="66" width="960" height="18" rx="9" fill="#2a2f35"/>
+<line x1="30" y1="75" x2="970" y2="75" stroke="#f1f1ea" stroke-width="2" stroke-dasharray="14 12"/>
+<g fill="#f4f6f8">
+<circle cx="50" cy="75" r="7"/><circle cx="135" cy="75" r="7"/><circle cx="215" cy="75" r="9" fill="#ffb52e"/><circle cx="300" cy="75" r="7"/><circle cx="380" cy="75" r="7"/><circle cx="465" cy="75" r="7"/>
+<circle cx="600" cy="75" r="11" fill="#1f56b0" stroke="#f4f6f8" stroke-width="3"/><circle cx="880" cy="75" r="9" fill="#ffb52e"/><circle cx="960" cy="75" r="7" fill="#c2492d"/>
+</g>
+<g font-size="16" text-anchor="middle">
+<text x="50" y="50">Копачи</text><text x="135" y="112">Лелёв</text><text x="215" y="50">Припять</text><text x="300" y="112">Залесье</text>
+<text x="380" y="50">Чернобыль</text><text x="465" y="112">КПП</text><text x="600" y="48">Кольцо</text><text x="880" y="50">Мамоново</text><text x="960" y="112">Граница</text>
+</g>
+<g class="sub" text-anchor="middle">
+<text x="50" y="130">−3,8 км</text><text x="215" y="30">−2,9</text><text x="380" y="30">−1,4</text><text x="600" y="132">0</text><text x="880" y="30">+1,6</text>
+</g>
+</svg>
+</div>
+</section>
+<section id="download" class="dl" aria-labelledby="h-dl">
+<div>
+<p class="eyebrow">Скачать</p>
+<h2 id="h-dl" style="margin-bottom:1.2rem">Заводи</h2>
+<button class="plate" id="dl-btn" type="button" aria-disabled="true" aria-describedby="dl-status">
+<span class="num">С 453 АЧ</span><span class="reg">39<small>RUS</small></span>
+</button>
+<p class="status" id="dl-status" aria-live="polite">Файл игры скоро будет здесь.</p>
+</div>
+<dl class="specs">
+<dt>Версия</dt><dd>4.53</dd>
+<dt>Система</dt><dd>Android</dd>
+<dt>Файл</dt><dd>MyRealGame-v453.apk</dd>
+<dt>Движок</dt><dd>Godot 4</dd>
+<dt>Игроки</dt><dd>один или по сети</dd>
+</dl>
+</section>
+<section aria-labelledby="h-install">
+<p class="eyebrow">Установка</p>
+<h2 id="h-install">Четыре столбика до старта</h2>
+<ol class="posts">
+<li><div class="post">1</div><p>Скачай файл APK на телефон.</p></li>
+<li><div class="post">2</div><p>Открой его из загрузок.</p></li>
+<li><div class="post">3</div><p>Разреши установку из этого источника, если телефон спросит.</p></li>
+<li><div class="post">4</div><p>Нажми «Установить» и поехали.</p></li>
+</ol>
+</section>
+</main>
+</div>
+<footer><div class="wrap">My Real Game · игра на «шестёрке» для Android</div></footer>
+<script>
+(function () {
+var btn = document.getElementById("dl-btn");
+btn.addEventListener("click", function () {
+document.getElementById("dl-status").textContent = "Файла пока нет. Загляни позже.";
+btn.animate && btn.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }], { duration: 260 });
+});
+var cv = document.getElementById("road"), ctx = cv.getContext("2d");
+var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), t = 0;
+var snow = [], pines = [];
+function size() {
+var r = cv.getBoundingClientRect(); W = r.width; H = r.height;
+cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+snow = []; for (var i = 0; i < Math.round(W / 6); i++) snow.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.8 + .4, v: Math.random() * .6 + .3 });
+pines = []; for (var j = 0; j < 26; j++) pines.push({ z: j / 26, side: j % 2 ? 1 : -1, off: 1.25 + Math.random() * .9, h: .8 + Math.random() * .5 });
+}
+function proj(x, z) { var hy = H * .42, s = 1 / (z * 6 + .35); return { x: W / 2 + x * W * .18 * s, y: hy + (H - hy) * (.35 * s) / 2.86, s: s }; }
+function frame() {
+var hy = H * .42;
+var sky = ctx.createLinearGradient(0, 0, 0, hy); sky.addColorStop(0, "#05070a"); sky.addColorStop(1, "#16202b");
+ctx.fillStyle = sky; ctx.fillRect(0, 0, W, hy);
+var snowg = ctx.createLinearGradient(0, hy, 0, H); snowg.addColorStop(0, "#3a4652"); snowg.addColorStop(1, "#8f9daa");
+ctx.fillStyle = snowg; ctx.fillRect(0, hy, W, H - hy);
+var a = proj(-1, 1), b = proj(1, 1), c = proj(1, 0), d = proj(-1, 0);
+ctx.fillStyle = "#23272c"; ctx.beginPath(); ctx.moveTo(W / 2 - 2, hy); ctx.lineTo(W / 2 + 2, hy); ctx.lineTo(W * .5 + W * .7, H); ctx.lineTo(W * .5 - W * .7, H); ctx.closePath(); ctx.fill();
+var g = ctx.createRadialGradient(W / 2, H, 10, W / 2, H, H * .75); g.addColorStop(0, "rgba(255,214,140,.38)"); g.addColorStop(1, "rgba(255,214,140,0)");
+ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(W / 2 - 4, hy + 6); ctx.lineTo(W / 2 + 4, hy + 6); ctx.lineTo(W * .5 + W * .55, H); ctx.lineTo(W * .5 - W * .55, H); ctx.closePath(); ctx.fill();
+for (var k = 0; k < 14; k++) {
+var z0 = ((k / 14) + t * .55) % 1, z1 = z0 + .028;
+var y0 = hy + (H - hy) * Math.pow(z0, 2.2), y1 = hy + (H - hy) * Math.pow(Math.min(z1, 1), 2.2);
+var w0 = 1 + 9 * Math.pow(z0, 2.2), w1 = 1 + 9 * Math.pow(Math.min(z1, 1), 2.2);
+ctx.fillStyle = "rgba(241,241,234," + (.35 + .65 * z0) + ")";
+ctx.beginPath(); ctx.moveTo(W / 2 - w0 / 2, y0); ctx.lineTo(W / 2 + w0 / 2, y0); ctx.lineTo(W / 2 + w1 / 2, y1); ctx.lineTo(W / 2 - w1 / 2, y1); ctx.closePath(); ctx.fill();
+}
+pines.forEach(function (p) {
+var z = (p.z + t * .55) % 1, e = Math.pow(z, 2.2);
+var y = hy + (H - hy) * e, x = W / 2 + p.side * (W * .7 * e + W * .02) * p.off;
+var h = (20 + 520 * e) * p.h, w = h * .32;
+ctx.fillStyle = "rgba(12,22,18," + (.5 + .5 * z) + ")";
+ctx.beginPath(); ctx.moveTo(x, y - h); ctx.lineTo(x + w / 2, y); ctx.lineTo(x - w / 2, y); ctx.closePath(); ctx.fill();
+ctx.fillStyle = "rgba(230,236,240," + (.25 + .5 * z) + ")";
+ctx.beginPath(); ctx.moveTo(x, y - h); ctx.lineTo(x + w * .14, y - h * .72); ctx.lineTo(x - w * .14, y - h * .72); ctx.closePath(); ctx.fill();
+});
+var sh = ctx.createLinearGradient(0, H * .45, 0, H); sh.addColorStop(0, "rgba(7,9,12,0)"); sh.addColorStop(1, "rgba(7,9,12,.88)");
+ctx.fillStyle = sh; ctx.fillRect(0, 0, W, H);
+ctx.fillStyle = "rgba(255,255,255,.85)";
+snow.forEach(function (f) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill(); if (!reduce) { f.y += f.v * 1.6; f.x += Math.sin((f.y + f.r * 50) * .02) * .4; if (f.y > H) { f.y = -4; f.x = Math.random() * W; } } });
+}
+function loop() { t += 0.0035; frame(); if (!reduce) requestAnimationFrame(loop); }
+size(); window.addEventListener("resize", function () { size(); if (reduce) frame(); });
+loop();
+})();
+</script>
